@@ -195,13 +195,50 @@ if (
 // 9. READ DEVICE MODE
 // -------------------------------------------------------
 
-$mode = strtoupper(
-    trim((string)($data["mode"] ?? "SIMULATION"))
-);
+//$mode = strtoupper(
+    //trim((string)($data["mode"] ?? "SIMULATION"))
+//);
 
-if (!in_array($mode, ["SIMULATION", "REAL"], true)) {
+//if (!in_array($mode, ["SIMULATION", "REAL"], true)) {
     $mode = "SIMULATION";
+//}
+
+// -------------------------------------------------------
+// 9. READ AND VALIDATE DEVICE MODE
+// -------------------------------------------------------
+
+// The ESP8266 must explicitly send:
+// "mode": "REAL"
+// or
+// "mode": "SIMULATION"
+//
+// Never silently convert a missing or invalid mode
+// into SIMULATION.
+
+if (!isset($data["mode"]) || !is_string($data["mode"])) {
+
+    http_response_code(400);
+
+    ravi3_response(
+        false,
+        "Device mode is missing. Send REAL or SIMULATION."
+    );
+
 }
+
+$mode = strtoupper(trim($data["mode"]));
+
+if (!in_array($mode, ["REAL", "SIMULATION"], true)) {
+
+    http_response_code(400);
+
+    ravi3_response(
+        false,
+        "Invalid device mode. Only REAL or SIMULATION is accepted."
+    );
+
+}
+
 
 
 // -------------------------------------------------------
